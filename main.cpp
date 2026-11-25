@@ -7,15 +7,23 @@ constexpr TGAColor red     = {  0,   0, 255, 255};
 constexpr TGAColor blue    = {255, 128,  64, 255};
 constexpr TGAColor yellow  = {  0, 200, 255, 255};
 
-void line(TGAImage &framebuffer, int ax, int ay, int bx, int by, TGAColor color) {
-    int xt = 0;
-    int yt = 0;
-
-    for(float t = 0; t < 1; t += 0.02) {
-        xt = std::round(ax + t * (bx - ax));
-        yt = std::round(ay + t * (by - ay));
-
-        framebuffer.set(xt, yt, color);
+void line(int ax, int ay, int bx, int by, TGAImage &framebuffer, TGAColor color) {
+    bool steep = std::abs(ax-bx) < std::abs(ay-by);
+    if (steep) { // if the line is steep, we transpose the image
+        std::swap(ax, ay);
+        std::swap(bx, by);
+    }
+    if (ax>bx) { // make it left−to−right
+        std::swap(ax, bx);
+        std::swap(ay, by);
+    }
+    for (int x=ax; x<=bx; x++) {
+        float t = (x-ax) / static_cast<float>(bx-ax);
+        int y = std::round( ay + (by-ay)*t );
+        if (steep) // if transposed, de−transpose
+            framebuffer.set(y, x, color);
+        else
+            framebuffer.set(x, y, color);
     }
 }
 
@@ -32,10 +40,10 @@ int main(int argc, char** argv) {
     framebuffer.set(bx, by, white);
     framebuffer.set(cx, cy, white);
 
-    line(framebuffer, ax, ay, bx, by, blue);
-    line(framebuffer, cx, cy, bx, by, green);
-    line(framebuffer, cx, cy, ax, ay, yellow);
-    line(framebuffer, ax, ay, cx, cy, red);
+    line(ax, ay, bx, by, framebuffer, blue);
+    line(cx, cy, bx, by, framebuffer, green);
+    line(cx, cy, ax, ay, framebuffer, yellow);
+    line(ax, ay, cx, cy, framebuffer, red);
 
     framebuffer.write_tga_file("framebuffer.tga");
     return 0;
