@@ -1,0 +1,10 @@
+# C++ build outputs
+*.exe
+*.obj
+*.o
+*.pdb
+*.ilk
+/build/
+
+# Renderer output
+/framebuffer.tga
