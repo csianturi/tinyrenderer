@@ -50,8 +50,7 @@ int main(int argc, char** argv) {
 
     framebuffer.write_tga_file("framebuffer.tga");
 
-    Model* wireframe = new Model();
-    wireframe->print_vertices_and_faces("diablo3_pose.obj");
+    Model* wireframe = new Model("diablo3_pose.obj");
 
     delete wireframe;
     wireframe = nullptr;

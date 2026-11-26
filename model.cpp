@@ -7,15 +7,15 @@
 
 class Model {
     private:
-        std::vector<std::array<int, 3>> vertices;
+        std::vector<std::array<float, 3>> vertices;
         std::vector<std::array<int, 3>> faces;
     public:
-        //Model(std::string filename);
-        void print_vertices_and_faces(std::string filename);
+        Model(std::string filename);
+        //void print_vertices_and_faces(std::string filename);
 
 };
 
-void Model::print_vertices_and_faces(std::string filename) {
+Model::Model(std::string filename) {
     std::ifstream file(filename);
 
     std::string obj_line;
@@ -31,16 +31,25 @@ void Model::print_vertices_and_faces(std::string filename) {
 
         if(obj_row_type == "v") {
             row >> x >> y >> z;
-            std::cout << obj_row_type << " " << x << " " << y << " " << z << std::endl;
+            vertices.push_back({x, y, z});
         } else if (obj_row_type == "f") {
             row >> string_face_x >> string_face_y >> string_face_z;
             face_x = std::stoi(string_face_x);
             face_y = std::stoi(string_face_y);
             face_z = std::stoi(string_face_z);
+
+            faces.push_back({face_x, face_y, face_z});
             
-            std::cout << obj_row_type << " " << face_x << " " << face_y << " " << face_z << std::endl;
+            //std::cout << obj_row_type << " " << face_x << " " << face_y << " " << face_z << std::endl;
         }
-        
     }
+
+    for(int i = 0; i < vertices.size(); i++) {
+            std::cout << "v: " << vertices[i][0] << " " << vertices[i][1] << " " << vertices[i][2] << std::endl;
+        }
+
+    for(int i = 0; i < faces.size(); i++) {
+            std::cout << "f: " << faces[i][0] << " " << faces[i][1] << " " << faces[i][2] << std::endl;
+        }
 
 }
