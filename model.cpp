@@ -1,7 +1,4 @@
 #include "model.h"
-#include <iostream>
-#include <fstream>
-#include <sstream>
 
 Model::Model(std::string filename) {
     std::ifstream file(filename);
@@ -32,12 +29,35 @@ Model::Model(std::string filename) {
         }
     }
 
+    // for(int i = 0; i < vertices.size(); i++) {
+    //         std::cout << "v: " << vertices[i][0] << " " << vertices[i][1] << " " << vertices[i][2] << std::endl;
+    //     }
+
+    // for(int i = 0; i < faces.size(); i++) {
+    //         std::cout << "f: " << faces[i][0] << " " << faces[i][1] << " " << faces[i][2] << std::endl;
+    //     }
+
+}
+
+void Model::normalize(int canvas_width, int canvas_height, int model_width, int model_height) {
+    int out_x, out_y, out_z;
+
     for(int i = 0; i < vertices.size(); i++) {
-            std::cout << "v: " << vertices[i][0] << " " << vertices[i][1] << " " << vertices[i][2] << std::endl;
-        }
+        out_x = ((canvas_width) * (vertices[i][0] - model_width)) / (model_height - model_width);
+        vertices[i][0] = out_x;
 
-    for(int i = 0; i < faces.size(); i++) {
-            std::cout << "f: " << faces[i][0] << " " << faces[i][1] << " " << faces[i][2] << std::endl;
-        }
+        out_y = ((canvas_width) * (vertices[i][1] - model_width)) / (model_height - model_width);
+        vertices[i][1] = out_y;
 
+        out_z = ((canvas_width) * (vertices[i][2] - model_width)) / (model_height - model_width);
+        vertices[i][2] = out_z;
+    }
+}
+
+std::array<int, 3> Model::return_face(int index) const {
+    return faces[index];
+}
+
+std::array<float, 3> Model::return_vertex(int index) const {
+    return vertices[index];
 }

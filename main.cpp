@@ -2,6 +2,11 @@
 #include "tgaimage.h"
 #include "model.h"
 
+#define WIDTH_MIN 0;
+#define WIDTH_MAX 800;
+#define WIDTH_MIN 0;
+#define HEIGHT_MAX 800;
+
 constexpr TGAColor white   = {255, 255, 255, 255}; // attention, BGRA order
 constexpr TGAColor green   = {  0, 255,   0, 255};
 constexpr TGAColor red     = {  0,   0, 255, 255};
@@ -31,26 +36,40 @@ void line(int ax, int ay, int bx, int by, TGAImage &framebuffer, TGAColor color)
 }
 
 int main(int argc, char** argv) {
-    constexpr int width  = 64;
-    constexpr int height = 64;
+    constexpr int width  = WIDTH_MAX;
+    constexpr int height = HEIGHT_MAX;
     TGAImage framebuffer(width, height, TGAImage::RGB);
 
-    int ax =  7, ay =  3;
-    int bx = 12, by = 37;
-    int cx = 62, cy = 53;
+    Model* wireframe = new Model("diablo3_pose.obj");
 
-    framebuffer.set(ax, ay, white);
-    framebuffer.set(bx, by, white);
-    framebuffer.set(cx, cy, white);
+    wireframe->normalize(800, 800, -1, 1);
 
-    line(ax, ay, bx, by, framebuffer, blue);
-    line(cx, cy, bx, by, framebuffer, green);
-    line(cx, cy, ax, ay, framebuffer, yellow);
+    std::array<float, 3> vertex_a, vertex_b, vertex_c;
+    std::array<int, 3> face;
+
+    face = wireframe->return_face(0); //[indexa, indexb, indexc]
+    vertex_a = wireframe->return_vertex(face[0]);
+    vertex_b = wireframe->return_vertex(face[1]);
+    vertex_c = wireframe->return_vertex(face[2]);
+
+    float ax = vertex_a[0], ay = vertex_a[1];
+    float bx = vertex_b[0], by = vertex_b[1];
+    float cx = vertex_c[0], cy = vertex_c[1];
+
+    std::cout << ax << " " << ay << std::endl;
+    std::cout << bx << " " << by << std::endl;
+    std::cout << cx << " " << cy << std::endl;
+
+    framebuffer.set(ax, ay, red);
+    framebuffer.set(bx, by, red);
+    framebuffer.set(cx, cy, red);
+
+    line(ax, ay, bx, by, framebuffer, red);
+    line(cx, cy, bx, by, framebuffer, red);
+    line(cx, cy, ax, ay, framebuffer, red);
     line(ax, ay, cx, cy, framebuffer, red);
 
     framebuffer.write_tga_file("framebuffer.tga");
-
-    Model* wireframe = new Model("diablo3_pose.obj");
 
     delete wireframe;
     wireframe = nullptr;
