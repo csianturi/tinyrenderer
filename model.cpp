@@ -1,19 +1,7 @@
+#include "model.h"
 #include <iostream>
 #include <fstream>
-#include <string>
 #include <sstream>
-#include <vector>
-#include <array>
-
-class Model {
-    private:
-        std::vector<std::array<float, 3>> vertices;
-        std::vector<std::array<int, 3>> faces;
-    public:
-        Model(std::string filename);
-        //void print_vertices_and_faces(std::string filename);
-
-};
 
 Model::Model(std::string filename) {
     std::ifstream file(filename);
