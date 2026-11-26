@@ -1,11 +1,14 @@
 #include <cmath>
 #include "tgaimage.h"
+#include "model.cpp"
 
 constexpr TGAColor white   = {255, 255, 255, 255}; // attention, BGRA order
 constexpr TGAColor green   = {  0, 255,   0, 255};
 constexpr TGAColor red     = {  0,   0, 255, 255};
 constexpr TGAColor blue    = {255, 128,  64, 255};
 constexpr TGAColor yellow  = {  0, 200, 255, 255};
+
+
 
 void line(int ax, int ay, int bx, int by, TGAImage &framebuffer, TGAColor color) {
     bool steep = std::abs(ax-bx) < std::abs(ay-by);
@@ -46,6 +49,13 @@ int main(int argc, char** argv) {
     line(ax, ay, cx, cy, framebuffer, red);
 
     framebuffer.write_tga_file("framebuffer.tga");
+
+    Model* wireframe = new Model();
+    wireframe->print_vertices_and_faces("diablo3_pose.obj");
+
+    delete wireframe;
+    wireframe = nullptr;
+
     return 0;
 }
 
