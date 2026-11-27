@@ -1,6 +1,11 @@
 #include "model.h"
 
-Model::Model(std::string filename) {
+Model::Model(std::string filename, std::array<int, 2> width_range, std::array<int, 2> height_range) {
+    width_max = width_range[1];
+    width_min = width_range[0];
+    height_max = height_range[1];
+    height_min = height_range[0];
+    
     std::ifstream file(filename);
 
     std::string obj_line;
@@ -39,17 +44,17 @@ Model::Model(std::string filename) {
 
 }
 
-void Model::normalize(int canvas_width, int canvas_height, int model_width, int model_height) {
+void Model::normalize(int canvas_width, int canvas_height) {
     int out_x, out_y, out_z;
 
     for(int i = 0; i < vertices.size(); i++) {
-        out_x = ((canvas_width) * (vertices[i][0] - model_width)) / (model_height - model_width);
+        out_x = ((canvas_width) * (vertices[i][0] - width_min)) / (width_max - width_min);
         vertices[i][0] = out_x;
 
-        out_y = ((canvas_width) * (vertices[i][1] - model_width)) / (model_height - model_width);
+        out_y = ((canvas_width) * (vertices[i][1] - height_min)) / (height_max - height_min);
         vertices[i][1] = out_y;
 
-        out_z = ((canvas_width) * (vertices[i][2] - model_width)) / (model_height - model_width);
+        out_z = ((canvas_width) * (vertices[i][2] - width_min)) / (width_max - width_min);
         vertices[i][2] = out_z;
     }
 }
@@ -60,4 +65,8 @@ std::array<int, 3> Model::return_face(int index) const {
 
 std::array<float, 3> Model::return_vertex(int index) const {
     return vertices[index];
+}
+
+std::size_t Model::face_count() const {
+    return faces.size();
 }
