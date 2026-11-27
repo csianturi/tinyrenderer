@@ -51,7 +51,7 @@ void Model::normalize(int canvas_width, int canvas_height) {
         out_x = ((canvas_width) * (vertices[i][0] - width_min)) / (width_max - width_min);
         vertices[i][0] = out_x;
 
-        out_y = ((canvas_width) * (vertices[i][1] - height_min)) / (height_max - height_min);
+        out_y = ((canvas_height) * (vertices[i][1] - height_min)) / (height_max - height_min);
         vertices[i][1] = out_y;
 
         out_z = ((canvas_width) * (vertices[i][2] - width_min)) / (width_max - width_min);
