@@ -1,4 +1,5 @@
 #include <cmath>
+
 #include "tgaimage.h"
 #include "model.h"
 
@@ -12,6 +13,9 @@ constexpr TGAColor green   = {  0, 255,   0, 255};
 constexpr TGAColor red     = {  0,   0, 255, 255};
 constexpr TGAColor blue    = {255, 128,  64, 255};
 constexpr TGAColor yellow  = {  0, 200, 255, 255};
+
+constexpr int width  = 128;
+constexpr int height = 128;
 
 
 
@@ -73,19 +77,82 @@ void draw(Model &wireframe, TGAImage &framebuffer) {
     framebuffer.write_tga_file("framebuffer.tga");
 }
 
+void triangle(int ax, int ay, int bx, int by, int cx, int cy, TGAImage &framebuffer, TGAColor color) {
+    std::vector<std::array<int, 2>> sorted_y = {
+        {ax, ay},
+        {bx, by},
+        {cx, cy}
+    };
+
+    size_t target_index = 1;
+
+    std::sort(sorted_y.begin(), sorted_y.end(),[target_index](const auto& a, const auto& b) {
+        return a[target_index] < b[target_index];
+    });
+
+    ax = sorted_y[0][0]; ay = sorted_y[0][1];
+    bx = sorted_y[1][0]; by = sorted_y[1][1];
+    cx = sorted_y[2][0]; cy = sorted_y[2][1];
+
+    int total_height = cy - ay;
+
+    if(ax != bx) {
+        int segment_height = by - ay;
+        for (int y=ay; y<=by; y++) { // sweep the horizontal line from ay to by
+            int x1 = ax + ((cx - ax)*(y - ay)) / total_height;
+            int x2 = ax + ((bx - ax)*(y - ay)) / segment_height;
+            framebuffer.set(x1, y, red);
+            framebuffer.set(x2, y, green);
+            
+            for(int x = std::min(x1, x2); x <= std::max(x1,x2); x++) {
+                framebuffer.set(x, y, color);
+            }
+        }
+    }
+
+    //line(sorted_y[0][0], sorted_y[0][1], sorted_y[1][0], sorted_y[1][1], framebuffer, green);
+    //line(sorted_y[1][0], sorted_y[1][1], sorted_y[2][0], sorted_y[2][1], framebuffer, green);
+    //line(sorted_y[2][0], sorted_y[2][1], sorted_y[0][0], sorted_y[0][1], framebuffer, red);
+}
+
+// void scanline_fill(int ax, int ay, int bx, int by, int cx, int cy, TGAImage &framebuffer, TGAColor color) {
+//     std::vector<int> sorted_y = {ay, by, cy};
+//     std::sort(sorted_y.begin(), sorted_y.end());
+
+//     for(int i = 0; i < height; i++) {
+//         for(int j = 0; j < width; j++) {
+
+//         }
+//     }
+
+// }
+
 int main(int argc, char** argv) {
-    constexpr int width  = WIDTH_MAX;
-    constexpr int height = HEIGHT_MAX;
+
     TGAImage framebuffer(width, height, TGAImage::RGB);
+    
+    // WIREFRAME DRAWING 
+    // Model* wireframe = new Model("alice.obj", {-1, 1}, {-1, 1});
 
-    Model* wireframe = new Model("alice.obj", {-1, 1}, {-1, 1});
+    // wireframe->normalize(width, height);
 
-    wireframe->normalize(800, 800);
+    // //draw(*wireframe, framebuffer);
 
-    draw(*wireframe, framebuffer);
+    // delete wireframe;
+    // wireframe = nullptr;
+    
 
-    delete wireframe;
-    wireframe = nullptr;
+    int ax, ay, bx, by, cx, cy;
+    ax = 7; ay = 45; bx = 35; by = 100; cx = 45; cy = 60;
+    triangle(  ax, ay, bx, by, cx,  cy, framebuffer, red);
+
+    ax = 120; ay = 35; bx = 90; by = 5; cx = 45; cy = 110;
+    triangle(  ax, ay, bx, by, cx,  cy, framebuffer, white);
+
+    ax = 115; ay = 83; bx = 80; by = 90; cx = 85; cy = 120;
+    triangle(  ax, ay, bx, by, cx,  cy, framebuffer, green);
+
+    framebuffer.write_tga_file("framebuffer.tga");
 
     return 0;
 }
